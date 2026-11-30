@@ -44,9 +44,10 @@ Measurement and PCRs
   records each file it loads (the kernel, the images, ``grub.cfg``) into PCR 9.
 
 Event log
-  The list of everything that was measured, in order. Replaying it must
-  reproduce the PCR values, which lets the server see each individual
-  measurement.
+  The list of everything that was measured, in order. Replaying the entries
+  for PCR 9 must reproduce its value, which lets the server see each file GRUB
+  measured. The firmware PCRs are compared by value with the enrollment, so
+  their entries are shown for diagnosis but don't need to replay.
 
 Endorsement key (EK)
   A key built into the TPM at manufacture. It identifies the TPM, and so the
@@ -264,7 +265,7 @@ treat those as a diagnostic.
    * - ``no_kernel_measurement``
      - GRUB measured files, but no kernel the server sent.
    * - ``eventlog_replay``
-     - The event log does not reproduce the quoted PCR values.
+     - The event log does not reproduce the quoted PCR 9.
    * - ``quote_invalid``
      - The quote is not a valid TPM signature over the server's nonce.
    * - ``ek_cert_mismatch``
