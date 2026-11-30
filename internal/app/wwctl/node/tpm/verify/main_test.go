@@ -62,6 +62,33 @@ func Test_Verify(t *testing.T) {
 	assert.Error(t, err, "--pcr requires --eventlog")
 }
 
+// The evidence of a failed attestation is kept as received, and shown with
+// --eventlog.
+func Test_VerifyFailedAttempt(t *testing.T) {
+	warewulfd.SetNoDaemon()
+	env := testenv.New(t)
+	defer env.RemoveAll()
+	tpm.ResetDefaultStore()
+	defer tpm.ResetDefaultStore()
+	env.WriteFile("etc/warewulf/nodes.conf", `nodes:
+  n1:
+    tpm: true`)
+	f := tpmtest.MustNew()
+	f.ExtendSilently(tpm.PCRBootFiles, make([]byte, 32))
+	_, err := f.Attest(tpm.DefaultStore(), "n1")
+	require.Error(t, err)
+
+	out, err := run("n1")
+	require.NoError(t, err)
+	assert.Contains(t, out, "last attest:   eventlog_replay")
+	assert.NotContains(t, out, "as received")
+
+	out, err = run("--eventlog", "n1")
+	require.NoError(t, err)
+	assert.Contains(t, out, "last attempt's event log, as received (unverified):")
+	assert.Contains(t, out, "PCR[9]")
+}
+
 // Evidence behind a secret the node hasn't used is unproven, and evidence
 // sent only for a change is never shown.
 func Test_VerifyUnconfirmed(t *testing.T) {

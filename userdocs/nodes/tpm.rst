@@ -243,7 +243,9 @@ with more detail. ``wwclient`` retries after 30 seconds, then less often.
 A successful attestation, or a changed TPM or baseline, is shown as the last
 attempt only once the node has proven it holds its TPM. Attempts that fail
 verification can't prove where they came from, so they are shown as received:
-treat those as a diagnostic.
+treat those as a diagnostic. The server keeps the evidence of the last failed
+attempt, and ``wwctl node tpm verify --eventlog`` shows its event log, so you
+can see what the node measured without access to the node.
 
 .. list-table::
    :header-rows: 1

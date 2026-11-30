@@ -101,6 +101,9 @@ type Attempt struct {
 	At     time.Time `json:"at"`
 	Code   Code      `json:"code,omitempty"` // empty on success
 	Detail string    `json:"detail,omitempty"`
+	// Evidence is what a node sent in an attestation that failed
+	// verification, kept as received for diagnosis. It is unverified.
+	Evidence *Evidence `json:"evidence,omitempty"`
 }
 
 // OK reports whether the attempt succeeded.
@@ -321,6 +324,13 @@ func (s *State) Record(err error, now time.Time) {
 		a.Detail = err.Error()
 	}
 	s.LastAttempt = a
+}
+
+// RecordRejected notes an attestation whose evidence ev failed verification
+// with err, keeping ev for diagnosis.
+func (s *State) RecordRejected(err error, ev *Evidence, now time.Time) {
+	s.Record(err, now)
+	s.LastAttempt.Evidence = ev
 }
 
 // Status summarizes s for display.

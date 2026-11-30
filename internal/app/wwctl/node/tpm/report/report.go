@@ -81,6 +81,10 @@ func Write(w io.Writer, name string, st *tpm.State, pcrFilter []int, showLog boo
 		_, _ = fmt.Fprintf(w, "                 %s\n", a.Detail)
 	}
 	_, _ = fmt.Fprintf(w, "  secret:        %s\n", st.SecretStatus())
+	if a := st.LastAttempt; showLog && a != nil && !a.OK() && a.Evidence != nil {
+		_, _ = fmt.Fprintf(w, "  last attempt's event log, as received (unverified):\n")
+		writeEventLog(w, a.Evidence.EventLog, pcrFilter)
+	}
 
 	// Evidence behind a pending secret is unproven until the node uses the
 	// secret (see tpm.State.Evaluate).
@@ -106,15 +110,19 @@ func Write(w io.Writer, name string, st *tpm.State, pcrFilter []int, showLog boo
 		}
 	}
 	if showLog {
-		log, logErr := tpm.FormatEventLog(ev.EventLog, pcrFilter)
-		if logErr != nil {
-			_, _ = fmt.Fprintf(w, "  event log:     %s\n", logErr)
-		} else {
-			_, _ = fmt.Fprint(w, log)
-		}
+		writeEventLog(w, ev.EventLog, pcrFilter)
 	}
 	if err != nil {
 		return fmt.Errorf("%s: %w", name, err)
 	}
 	return nil
+}
+
+func writeEventLog(w io.Writer, eventLog []byte, pcrFilter []int) {
+	log, err := tpm.FormatEventLog(eventLog, pcrFilter)
+	if err != nil {
+		_, _ = fmt.Fprintf(w, "  event log:     %s\n", err)
+		return
+	}
+	_, _ = fmt.Fprint(w, log)
 }

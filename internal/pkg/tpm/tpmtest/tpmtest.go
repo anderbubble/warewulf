@@ -311,7 +311,7 @@ func (t *TPM) Attest(store *tpm.Store, node string) ([]byte, error) {
 		st.RecordSent(sent)
 		v, err := tpm.VerifyEvidence(ev, nonce, st.SentFiles())
 		if err != nil {
-			st.Record(err, time.Now())
+			st.RecordRejected(err, ev, time.Now())
 			return err
 		}
 		enroll, candidate, err := st.Evaluate(ev, v, time.Now())
