@@ -56,7 +56,10 @@ type Enrollment struct {
 	EKCert        []byte         `json:"ek_cert,omitempty"`
 	EKFingerprint string         `json:"ek_fingerprint"`
 	Baseline      map[int][]byte `json:"baseline"`
-	At            time.Time      `json:"at"`
+	// EventLog is the event log of the attestation the baseline came from,
+	// kept to show which events changed in a later candidate.
+	EventLog []byte    `json:"event_log,omitempty"`
+	At       time.Time `json:"at"`
 }
 
 // Candidate is attestation evidence that verified but differs from the
@@ -156,6 +159,7 @@ func (s *State) Evaluate(ev *Evidence, v *Verified, now time.Time) (*Enrollment,
 		EKCert:        ev.EKCert,
 		EKFingerprint: v.EKFingerprint,
 		Baseline:      BaselineOf(v.PCRs),
+		EventLog:      ev.EventLog,
 		At:            now,
 	}
 	if s.Enrolled == nil {

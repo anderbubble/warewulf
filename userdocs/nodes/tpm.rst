@@ -182,6 +182,14 @@ Firmware updates and BIOS changes
        enrolled TPM:  Infineon, EK sha256 3f2a... (since 2026-09-01 10:02:11)
        candidate:     9c41d07be2a35f18: baseline_changed, PCRs [0] differ; Infineon, EK sha256 3f2a... (seen 2026-10-17 09:12:44)
                       if expected, accept it with: wwctl node tpm approve n1 --candidate 9c41d07be2a35f18
+         PCR[0] changed:
+           - EV_S_CRTM_VERSION 1.21.0 (5e1d2a8c4b7f0913)
+           + EV_S_CRTM_VERSION 1.22.0 (a17c3e02d9b84f6e)
+
+  ``verify`` lists the event log entries that changed in each differing PCR,
+  compared with the log from enrollment. Firmware PCRs are compared by value,
+  so their log entries are a guide to what changed, not proof: a side whose
+  entries don't reproduce its PCR value is marked "unverified".
 
   If the change is expected, approve it by its candidate ID. The node attests
   successfully on its next attempt (``wwclient`` retries on its own):
@@ -222,7 +230,7 @@ Commands
 * ``wwctl node tpm verify [NODES]``: details for each node, re-verifying the
   evidence behind its current secret. Evidence for a secret the node hasn't
   used yet is marked "unconfirmed". ``--eventlog`` (and ``--pcr``) shows the
-  measurements. ``--file FILE`` does the same for a copy of a node's state
+  measurements, noting for each PCR whether its entries reproduce its value. ``--file FILE`` does the same for a copy of a node's state
   file, for example from a backup or another server.
 * ``wwctl node tpm approve NODE --candidate ID``: accept a node's candidate.
   ``wwctl node tpm approve --all [NODES]``: accept baseline changes in bulk.

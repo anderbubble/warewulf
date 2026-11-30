@@ -36,7 +36,7 @@ func Test_Verify(t *testing.T) {
 
 	out, err = run("--eventlog", "--pcr", "9", "n1")
 	require.NoError(t, err)
-	assert.Contains(t, out, "PCR[9]")
+	assert.Contains(t, out, "PCR[9]: replays")
 	assert.NotContains(t, out, "PCR[0]")
 
 	// A firmware change is recorded as a candidate with a hint to approve it.
@@ -48,6 +48,7 @@ func Test_Verify(t *testing.T) {
 	assert.Contains(t, out, "n1: CANDIDATE")
 	assert.Regexp(t, `candidate: +[0-9a-f]{16}: baseline_changed, PCRs \[0\] differ`, out)
 	assert.Regexp(t, `wwctl node tpm approve n1 --candidate [0-9a-f]{16}`, out)
+	assert.Regexp(t, `PCR\[0\] changed:\n +\+ \S+ firmware update \([0-9a-f]{16}\)\n`, out, "the events that changed")
 
 	// Tampered stored evidence fails verification.
 	require.NoError(t, tpm.DefaultStore().Update("n1", func(st *tpm.State) error {
@@ -86,7 +87,7 @@ func Test_VerifyFailedAttempt(t *testing.T) {
 	out, err = run("--eventlog", "n1")
 	require.NoError(t, err)
 	assert.Contains(t, out, "last attempt's event log, as received (unverified):")
-	assert.Contains(t, out, "PCR[9]")
+	assert.Contains(t, out, "PCR[9]: does not replay (unverified)")
 }
 
 // Evidence behind a secret the node hasn't used is unproven, and evidence
